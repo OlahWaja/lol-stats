@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${account.gameName} + '#' + ${account.tagLine}">Profile</title>
+    <style>
+        :root { --bg: #f6f6f4; --card: #fff; --text: #1d1d1b; --muted: #6b6b66;
+            --win-bg: #e3f3e6; --win-fg: #1d6b2f; --loss-bg: #fbe5e5; --loss-fg: #a02a2a; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #1b1b1a; --card: #262624; --text: #ecece8; --muted: #9a9a94;
+                --win-bg: #1f3a27; --win-fg: #8fd6a0; --loss-bg: #3f2323; --loss-fg: #f09a9a; }
+        }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+        .page { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+        .search { display: flex; gap: 8px; margin-bottom: 24px; }
+        .search input { padding: 8px; border-radius: 8px; border: 1px solid var(--muted); }
+        h1 { margin: 0 0 4px; }
+        .tag { color: var(--muted); font-weight: 400; }
+        .match { display: flex; gap: 16px; align-items: center; padding: 12px 16px;
+            border-radius: 8px; margin-top: 8px; }
+        .match.win { background: var(--win-bg); color: var(--win-fg); }
+        .match.loss { background: var(--loss-bg); color: var(--loss-fg); }
+        .result { width: 48px; font-weight: 600; }
+        .champ { flex: 1; font-weight: 600; }
+
+        .game { margin-top: 8px; }
+        .game summary { list-style: none; cursor: pointer; margin-top: 0; }
+        .game summary::-webkit-details-marker { display: none; }
+        .players { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+        .players th, .players td { text-align: left; padding: 6px 8px; }
+        .players tr.won { background: var(--win-bg); color: var(--win-fg); }
+        .players tr.lost { background: var(--loss-bg); color: var(--loss-fg); }
+        .players tr.me td { font-weight: 700; }
+        .players a { color: inherit; }
+        .pager { display: flex; justify-content: space-between; margin-top: 16px; }
+
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <form class="search"
+          onsubmit="location.href='/profile/' + encodeURIComponent(name.value) + '/' + encodeURIComponent(tag.value); return false;">
+        <input id="name" placeholder="Name" required>
+        <input id="tag" placeholder="Tag" required>
+        <button type="submit">Search</button>
+    </form>
+
+    <h1>
+        <span th:text="${account.gameName}">Name</span>
+        <span class="tag" th:text="'#' + ${account.tagLine}">#TAG</span>
+    </h1>
+    <p class="tag">Last ranked solo games</p>
+
+    <p th:if="${#lists.isEmpty(matches)}">No ranked games found.</p>
+
+    <details class="game" th:each="m : ${matches}">
+        <summary class="match" th:classappend="${m.win} ? 'win' : 'loss'">
+            <span class="result" th:text="${m.win} ? 'Win' : 'Loss'">Win</span>
+            <span class="champ" th:text="${m.championName}">Champion</span>
+            <span th:text="${m.kills} + ' / ' + ${m.deaths} + ' / ' + ${m.assists}">1 / 2 / 3</span>
+            <span th:text="'KDA ' + ${m.kda}">KDA 2.50</span>
+            <span th:text="${m.cs} + ' CS'">150 CS</span>
+            <span th:text="${m.durationMinutes} + ' min'">28 min</span>
+        </summary>
+
+        <table class="players">
+            <tr><th>Player</th><th>Champion</th><th>K / D / A</th><th>KDA</th><th>CS</th><th>Damage</th></tr>
+            <tr th:each="p : ${m.players}"
+                th:classappend="(${p.win} ? 'won' : 'lost') + (${p.puuid == account.puuid} ? ' me' : '')">
+                <td><a th:href="@{/profile/{n}/{t}(n=${p.riotIdGameName},t=${p.riotIdTagline})}"
+                       th:text="${p.riotIdGameName}">Name</a></td>
+                <td th:text="${p.championName}">Champion</td>
+                <td th:text="${p.kills} + ' / ' + ${p.deaths} + ' / ' + ${p.assists}">1 / 2 / 3</td>
+                <td th:text="${#numbers.formatDecimal(p.kda, 1, 2)}">2.50</td>
+                <td th:text="${p.cs}">150</td>
+                <td th:text="${p.totalDamageDealtToChampions}">20000</td>
+            </tr>
+        </table>
+    </details>
+
+    <div class="pager">
+        <a th:if="${start > 0}"
+           th:href="@{/profile/{n}/{t}(n=${account.gameName},t=${account.tagLine},start=${start - pageSize})}">Newer</a>
+        <a th:if="${#lists.size(matches) == pageSize}"
+           th:href="@{/profile/{n}/{t}(n=${account.gameName},t=${account.tagLine},start=${start + pageSize})}">Older</a>
+    </div>
+
+</div>
+</body>
+</html>
