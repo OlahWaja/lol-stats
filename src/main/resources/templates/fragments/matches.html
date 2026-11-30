@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="matchList">
+    <details class="game" th:each="m : ${matches}">
+        <summary class="match" th:classappend="${m.win} ? 'win' : 'loss'">
+            <span class="result" th:text="${m.win} ? 'Win' : 'Loss'">Win</span>
+            <img class="icon" th:if="${ddVersion != null}"
+                 th:src="|https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/champion/${m.championName}.png|"
+                 alt="" onerror="this.style.display='none'">
+            <span class="champ" th:text="${m.championName}">Champion</span>
+            <span th:text="${m.kills} + ' / ' + ${m.deaths} + ' / ' + ${m.assists}">1 / 2 / 3</span>
+            <span th:text="'KDA ' + ${m.kda}">KDA 2.50</span>
+            <span th:text="${m.cs} + ' CS'">150 CS</span>
+            <span th:text="${m.durationMinutes} + ' min'">28 min</span>
+        </summary>
+
+        <table class="players">
+            <tr><th>Player</th><th>Champion</th><th>K / D / A</th><th>KDA</th><th>CS</th><th>Damage</th></tr>
+            <tr th:each="p : ${m.players}"
+                th:classappend="(${p.win} ? 'won' : 'lost') + (${p.puuid == puuid} ? ' me' : '')">
+                <td>
+                    <a th:if="${!#strings.isEmpty(p.riotIdGameName)}"
+                       th:href="@{/profile/{n}/{t}(n=${p.riotIdGameName},t=${p.riotIdTagline})}"
+                       th:text="${p.riotIdGameName}">Name</a>
+                    <span th:if="${#strings.isEmpty(p.riotIdGameName)}">Unknown</span>
+                </td>
+                <td>
+                    <img class="icon" th:if="${ddVersion != null}"
+                         th:src="|https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/champion/${p.championName}.png|"
+                         alt="" onerror="this.style.display='none'">
+                    <span th:text="${p.championName}">Champion</span>
+                </td>
+                <td th:text="${p.kills} + ' / ' + ${p.deaths} + ' / ' + ${p.assists}">1 / 2 / 3</td>
+                <td th:text="${#numbers.formatDecimal(p.kda, 1, 2)}">2.50</td>
+                <td th:text="${p.cs}">150</td>
+                <td th:text="${p.totalDamageDealtToChampions}">20000</td>
+            </tr>
+        </table>
+    </details>
+</th:block>
+</body>
+</html>

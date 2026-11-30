@@ -86,6 +86,14 @@ public class RiotApi {
                         + " KDA " + String.format("%.2f", p.getKda())));
     }
 
+    public String getMatchRaw(String server, String matchId) {
+        return client.get()
+                .uri("https://" + server + ".api.riotgames.com/lol/match/v5/matches/{matchId}", matchId)
+                .header("X-Riot-Token", apiKey)
+                .retrieve()
+                .body(String.class);
+    }
+
 
     @PostConstruct
     public void test(){

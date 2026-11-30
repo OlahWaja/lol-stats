@@ -35,6 +35,8 @@
         .players a { color: inherit; }
         .pager { display: flex; justify-content: space-between; margin-top: 16px; }
 
+        .icon { width: 32px; height: 32px; border-radius: 50%; }
+        .players .icon { width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
     </style>
 </head>
 <body>
@@ -55,37 +57,46 @@
 
     <p th:if="${#lists.isEmpty(matches)}">No ranked games found.</p>
 
-    <details class="game" th:each="m : ${matches}">
-        <summary class="match" th:classappend="${m.win} ? 'win' : 'loss'">
-            <span class="result" th:text="${m.win} ? 'Win' : 'Loss'">Win</span>
-            <span class="champ" th:text="${m.championName}">Champion</span>
-            <span th:text="${m.kills} + ' / ' + ${m.deaths} + ' / ' + ${m.assists}">1 / 2 / 3</span>
-            <span th:text="'KDA ' + ${m.kda}">KDA 2.50</span>
-            <span th:text="${m.cs} + ' CS'">150 CS</span>
-            <span th:text="${m.durationMinutes} + ' min'">28 min</span>
-        </summary>
-
-        <table class="players">
-            <tr><th>Player</th><th>Champion</th><th>K / D / A</th><th>KDA</th><th>CS</th><th>Damage</th></tr>
-            <tr th:each="p : ${m.players}"
-                th:classappend="(${p.win} ? 'won' : 'lost') + (${p.puuid == account.puuid} ? ' me' : '')">
-                <td><a th:href="@{/profile/{n}/{t}(n=${p.riotIdGameName},t=${p.riotIdTagline})}"
-                       th:text="${p.riotIdGameName}">Name</a></td>
-                <td th:text="${p.championName}">Champion</td>
-                <td th:text="${p.kills} + ' / ' + ${p.deaths} + ' / ' + ${p.assists}">1 / 2 / 3</td>
-                <td th:text="${#numbers.formatDecimal(p.kda, 1, 2)}">2.50</td>
-                <td th:text="${p.cs}">150</td>
-                <td th:text="${p.totalDamageDealtToChampions}">20000</td>
-            </tr>
-        </table>
-    </details>
-
-    <div class="pager">
-        <a th:if="${start > 0}"
-           th:href="@{/profile/{n}/{t}(n=${account.gameName},t=${account.tagLine},start=${start - pageSize})}">Newer</a>
-        <a th:if="${#lists.size(matches) == pageSize}"
-           th:href="@{/profile/{n}/{t}(n=${account.gameName},t=${account.tagLine},start=${start + pageSize})}">Older</a>
+    <div id="games">
+        <th:block th:replace="~{fragments/matches :: matchList}"></th:block>
     </div>
+
+    <button id="more" type="button"
+            th:attr="data-puuid=${puuid},data-start=${pageSize},data-size=${pageSize}">Load more</button>
+
+    <script>
+        const btn = document.getElementById('more');
+        const games = document.getElementById('games');
+        let start = parseInt(btn.dataset.start);
+        const size = parseInt(btn.dataset.size);
+
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.textContent = 'Loading...';
+            try {
+                const res = await fetch('/matches/' + encodeURIComponent(btn.dataset.puuid) + '?start=' + start);
+                if (!res.ok) throw new Error('Status ' + res.status);
+                const html = await res.text();
+
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html;
+                const count = tmp.querySelectorAll('details.game').length;
+
+                games.insertAdjacentHTML('beforeend', html);
+                start += size;
+
+                if (count < size) {
+                    btn.remove();
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'Load more';
+                }
+            } catch (e) {
+                btn.disabled = false;
+                btn.textContent = 'Failed, try again';
+            }
+        });
+    </script>
 
 </div>
 </body>
