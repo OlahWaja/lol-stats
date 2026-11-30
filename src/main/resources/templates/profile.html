@@ -15,6 +15,7 @@
         .page { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
         .search { display: flex; gap: 8px; margin-bottom: 24px; }
         .search input { padding: 8px; border-radius: 8px; border: 1px solid var(--muted); }
+        .search select { padding: 8px; border-radius: 8px; }
         h1 { margin: 0 0 4px; }
         .tag { color: var(--muted); font-weight: 400; }
         .match { display: flex; gap: 16px; align-items: center; padding: 12px 16px;
@@ -43,12 +44,15 @@
 <div class="page">
 
     <form class="search"
-          onsubmit="location.href='/profile/' + encodeURIComponent(name.value) + '/' + encodeURIComponent(tag.value); return false;">
+          onsubmit="location.href='/profile/' + region.value + '/' + encodeURIComponent(name.value) + '/' + encodeURIComponent(tag.value); return false;">
+        <select id="region">
+            <option th:each="r : ${regions}" th:value="${r.name()}" th:text="${r.name()}"
+                    th:selected="${r.name() == region}">EUW</option>
+        </select>
         <input id="name" placeholder="Name" required>
         <input id="tag" placeholder="Tag" required>
         <button type="submit">Search</button>
     </form>
-
     <h1>
         <span th:text="${account.gameName}">Name</span>
         <span class="tag" th:text="'#' + ${account.tagLine}">#TAG</span>
@@ -62,7 +66,7 @@
     </div>
 
     <button id="more" type="button"
-            th:attr="data-puuid=${puuid},data-start=${pageSize},data-size=${pageSize}">Load more</button>
+            th:attr="data-puuid=${puuid},data-region=${region},data-start=${pageSize},data-size=${pageSize}">Load more</button>
 
     <script>
         const btn = document.getElementById('more');
@@ -74,8 +78,7 @@
             btn.disabled = true;
             btn.textContent = 'Loading...';
             try {
-                const res = await fetch('/matches/' + encodeURIComponent(btn.dataset.puuid) + '?start=' + start);
-                if (!res.ok) throw new Error('Status ' + res.status);
+                const res = await fetch('/matches/' + btn.dataset.region + '/' + encodeURIComponent(btn.dataset.puuid) + '?start=' + start);                if (!res.ok) throw new Error('Status ' + res.status);
                 const html = await res.text();
 
                 const tmp = document.createElement('div');

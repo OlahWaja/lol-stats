@@ -1,6 +1,7 @@
 package com.sloth.lol_stats.controllers;
 
 import com.sloth.lol_stats.entries.Account;
+import com.sloth.lol_stats.entries.Region;
 import com.sloth.lol_stats.services.DataDragonService;
 import com.sloth.lol_stats.services.LolStatsService;
 import org.springframework.stereotype.Controller;
@@ -23,21 +24,27 @@ public class ProfileController {
 
     }
 
-    @GetMapping("/profile/{name}/{tag}")
-    public String profile(@PathVariable String name, @PathVariable String tag, Model model) {
-        Account account = service.getAccount(name, tag);
+    @GetMapping("/profile/{region}/{name}/{tag}")
+    public String profile(@PathVariable String region, @PathVariable String name, @PathVariable String tag, Model model) {
+        Region r = Region.from(region);
+        String cleanTag = tag.trim().replaceFirst("^#", "");
+        Account account = service.getAccount(r, name.trim(), cleanTag);
         model.addAttribute("account", account);
         model.addAttribute("puuid", account.getPuuid());
-        model.addAttribute("matches", service.getRecentMatches(account.getPuuid(), 0, PAGE_SIZE));
+        model.addAttribute("region", r.name());
+        model.addAttribute("regions", Region.values());
+        model.addAttribute("matches", service.getRecentMatches(r, account.getPuuid(), 0, PAGE_SIZE));
         model.addAttribute("pageSize", PAGE_SIZE);
         model.addAttribute("ddVersion", dataDragon.getVersion());
         return "profile";
     }
 
-    @GetMapping("/matches/{puuid}")
-    public String moreMatches(@PathVariable String puuid, @RequestParam int start, Model model) {
+    @GetMapping("/matches/{region}/{puuid}")
+    public String moreMatches(@PathVariable String region, @PathVariable String puuid, @RequestParam int start, Model model) {
+        Region r = Region.from(region);
         model.addAttribute("puuid", puuid);
-        model.addAttribute("matches", service.getRecentMatches(puuid, Math.max(start, 0), PAGE_SIZE));
+        model.addAttribute("region", r.name());
+        model.addAttribute("matches", service.getRecentMatches(r, puuid, Math.max(start, 0), PAGE_SIZE));
         model.addAttribute("ddVersion", dataDragon.getVersion());
         return "fragments/matches :: matchList";
     }

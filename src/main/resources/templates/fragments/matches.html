@@ -21,7 +21,7 @@
                 th:classappend="(${p.win} ? 'won' : 'lost') + (${p.puuid == puuid} ? ' me' : '')">
                 <td>
                     <a th:if="${!#strings.isEmpty(p.riotIdGameName)}"
-                       th:href="@{/profile/{n}/{t}(n=${p.riotIdGameName},t=${p.riotIdTagline})}"
+                       th:href="@{/profile/{r}/{n}/{t}(r=${region},n=${p.riotIdGameName},t=${p.riotIdTagline})}"
                        th:text="${p.riotIdGameName}">Name</a>
                     <span th:if="${#strings.isEmpty(p.riotIdGameName)}">Unknown</span>
                 </td>

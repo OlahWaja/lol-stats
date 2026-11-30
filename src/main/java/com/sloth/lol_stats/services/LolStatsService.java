@@ -3,10 +3,7 @@ package com.sloth.lol_stats.services;
 import com.sloth.lol_stats.api.RiotApi;
 import com.sloth.lol_stats.entities.CachedAccount;
 import com.sloth.lol_stats.entities.CachedMatch;
-import com.sloth.lol_stats.entries.Account;
-import com.sloth.lol_stats.entries.MatchResponse;
-import com.sloth.lol_stats.entries.MatchRow;
-import com.sloth.lol_stats.entries.Participant;
+import com.sloth.lol_stats.entries.*;
 import com.sloth.lol_stats.repositories.CachedAccountRepository;
 import com.sloth.lol_stats.repositories.CachedMatchRepository;
 import org.springframework.stereotype.Service;
@@ -38,7 +35,7 @@ public class LolStatsService {
         this.matchRepo = matchRepo;
     }
 
-    public Account getAccount(String name, String tag) {
+    public Account getAccount(Region region, String name, String tag) {
         Optional<CachedAccount> cached =
                 accountRepo.findByGameNameIgnoreCaseAndTagLineIgnoreCase(name, tag);
 
@@ -50,7 +47,7 @@ public class LolStatsService {
             return account;
         }
 
-        Account fresh = riotApi.getAccount(SERVER, name, tag);
+        Account fresh = riotApi.getAccount(region.getRouting(), name, tag);
 
         CachedAccount entity = cached.orElseGet(CachedAccount::new);
         entity.setPuuid(fresh.getPuuid());
@@ -62,9 +59,9 @@ public class LolStatsService {
         return fresh;
     }
 
-    public List<MatchRow> getRecentMatches(String puuid, int start, int count) {
-        List<String> ids = riotApi.getMatchIds(SERVER, puuid, start, count);
-        Map<String, MatchResponse> matches = loadMatches(ids);
+    public List<MatchRow> getRecentMatches(Region region, String puuid, int start, int count) {
+        List<String> ids = riotApi.getMatchIds(region.getRouting(), puuid, start, count);
+        Map<String, MatchResponse> matches = loadMatches(region, ids);
 
         List<MatchRow> rows = new ArrayList<>();
         for (String id : ids) {
@@ -89,7 +86,7 @@ public class LolStatsService {
         return rows;
     }
 
-    private Map<String, MatchResponse> loadMatches(List<String> ids) {
+    private Map<String, MatchResponse> loadMatches(Region region, List<String> ids) {
         Map<String, MatchResponse> result = new HashMap<>();
 
         for (CachedMatch cm : matchRepo.findAllById(ids)) {
@@ -99,7 +96,7 @@ public class LolStatsService {
         List<CachedMatch> toSave = new ArrayList<>();
         for (String id : ids) {
             if (!result.containsKey(id)) {
-                String json = riotApi.getMatchRaw(SERVER, id);
+                String json = riotApi.getMatchRaw(region.getRouting(), id);
                 result.put(id, objectMapper.readValue(json, MatchResponse.class));
                 toSave.add(new CachedMatch(id, json));
             }
