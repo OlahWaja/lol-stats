@@ -8,8 +8,7 @@
             <img class="icon" th:if="${ddVersion != null}"
                  th:src="|https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/champion/${m.championName}.png|"
                  alt="" onerror="this.style.display='none'">
-            <span class="champ" th:text="${m.championName}">Champion</span>
-            <span th:text="${m.kills} + ' / ' + ${m.deaths} + ' / ' + ${m.assists}">1 / 2 / 3</span>
+            <span class="champ" th:text="${championNames.getOrDefault(m.championName, m.championName)}">Champion</span>            <span th:text="${m.kills} + ' / ' + ${m.deaths} + ' / ' + ${m.assists}">1 / 2 / 3</span>
             <span th:text="'KDA ' + ${m.kda}">KDA 2.50</span>
             <span th:text="${m.cs} + ' CS'">150 CS</span>
             <span th:text="${m.durationMinutes} + ' min'">28 min</span>
@@ -29,8 +28,7 @@
                     <img class="icon" th:if="${ddVersion != null}"
                          th:src="|https://ddragon.leagueoflegends.com/cdn/${ddVersion}/img/champion/${p.championName}.png|"
                          alt="" onerror="this.style.display='none'">
-                    <span th:text="${p.championName}">Champion</span>
-                </td>
+                    <span th:text="${championNames.getOrDefault(p.championName, p.championName)}">Champion</span>                </td>
                 <td th:text="${p.kills} + ' / ' + ${p.deaths} + ' / ' + ${p.assists}">1 / 2 / 3</td>
                 <td th:text="${#numbers.formatDecimal(p.kda, 1, 2)}">2.50</td>
                 <td th:text="${p.cs}">150</td>

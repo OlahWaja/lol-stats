@@ -36,6 +36,7 @@ public class ProfileController {
         model.addAttribute("matches", service.getRecentMatches(r, account.getPuuid(), 0, PAGE_SIZE));
         model.addAttribute("pageSize", PAGE_SIZE);
         model.addAttribute("ddVersion", dataDragon.getVersion());
+        model.addAttribute("championNames", dataDragon.getChampionNames());
         return "profile";
     }
 
@@ -46,6 +47,7 @@ public class ProfileController {
         model.addAttribute("region", r.name());
         model.addAttribute("matches", service.getRecentMatches(r, puuid, Math.max(start, 0), PAGE_SIZE));
         model.addAttribute("ddVersion", dataDragon.getVersion());
+        model.addAttribute("championNames", dataDragon.getChampionNames());
         return "fragments/matches :: matchList";
     }
 }
