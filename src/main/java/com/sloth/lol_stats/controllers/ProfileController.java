@@ -33,6 +33,7 @@ public class ProfileController {
         model.addAttribute("puuid", account.getPuuid());
         model.addAttribute("region", r.name());
         model.addAttribute("regions", Region.values());
+        model.addAttribute("ranks", service.getRanks(r, account.getPuuid()));
         model.addAttribute("matches", service.getRecentMatches(r, account.getPuuid(), 0, PAGE_SIZE));
         model.addAttribute("pageSize", PAGE_SIZE);
         model.addAttribute("ddVersion", dataDragon.getVersion());

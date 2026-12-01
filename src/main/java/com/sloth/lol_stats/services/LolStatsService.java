@@ -86,6 +86,39 @@ public class LolStatsService {
         return rows;
     }
 
+    public List<RankRow> getRanks(Region region, String puuid) {
+        List<RankedEntry> entries = riotApi.getRankedEntries(region.getPlatform(), puuid);
+        List<RankRow> rows = new ArrayList<>();
+
+        for (String queueType : List.of("RANKED_SOLO_5x5", "RANKED_FLEX_SR")) {
+            entries.stream()
+                    .filter(e -> queueType.equals(e.getQueueType()))
+                    .findFirst()
+                    .ifPresent(e -> {
+                        int games = e.getWins() + e.getLosses();
+                        int winRate = games == 0 ? 0 : (int) Math.round(100.0 * e.getWins() / games);
+                        rows.add(new RankRow(
+                                queueType.equals("RANKED_SOLO_5x5") ? "Ranked Solo/Duo" : "Ranked Flex",
+                                e.getTier(),
+                                rankText(e),
+                                e.getLeaguePoints(),
+                                e.getWins(),
+                                e.getLosses(),
+                                games,
+                                winRate));
+                    });
+        }
+        return rows;
+    }
+
+    private String rankText(RankedEntry e) {
+        String tier = e.getTier().charAt(0) + e.getTier().substring(1).toLowerCase();
+        boolean apex = List.of("MASTER", "GRANDMASTER", "CHALLENGER").contains(e.getTier());
+        return apex ? tier : tier + " " + e.getRank();
+    }
+
+
+
     private Map<String, MatchResponse> loadMatches(Region region, List<String> ids) {
         Map<String, MatchResponse> result = new HashMap<>();
 

@@ -38,6 +38,15 @@
 
         .icon { width: 32px; height: 32px; border-radius: 50%; }
         .players .icon { width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
+
+        .ranks { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+        .rank { flex: 1; min-width: 200px; background: var(--card); border-radius: 8px; padding: 12px 16px; }
+        .rank img { flex-shrink: 0;
+                    float: left}
+        .rank-info { display: flex; flex-direction: column; gap: 2px; }
+        .rank-queue { color: var(--muted); font-size: 13px; }
+        .rank-tier { font-size: 20px; font-weight: 600; }
+        .rank-stats { color: var(--muted); font-size: 14px; }
     </style>
 </head>
 <body>
@@ -57,6 +66,21 @@
         <span th:text="${account.gameName}">Name</span>
         <span class="tag" th:text="'#' + ${account.tagLine}">#TAG</span>
     </h1>
+    <div class="ranks">
+        <div class="rank" th:if="${not #lists.isEmpty(ranks)}" th:with="r=${ranks[0]}">
+            <img th:src="@{'/images/ranks/' + ${#strings.toLowerCase(r.tier)} + '.webp'}"
+                 th:alt="${r.tier + ' rank emblem'}"
+                 width="80" height="80">
+            <div class="rank-info">
+                <div class="rank-queue" th:text="${r.queue}">Ranked Solo/Duo</div>
+                <div class="rank-tier" th:text="${r.rankText} + ' · ' + ${r.leaguePoints} + ' LP'">Gold II · 45 LP</div>
+                <div class="rank-stats"
+                     th:text="${r.games} + ' games · ' + ${r.wins} + 'W ' + ${r.losses} + 'L · ' + ${r.winRate} + '% win rate'">
+                    100 games · 54W 46L · 54% win rate</div>
+            </div>
+        </div>
+    </div>
+
     <p class="tag">Last ranked solo games</p>
 
     <p th:if="${#lists.isEmpty(matches)}">No ranked games found.</p>

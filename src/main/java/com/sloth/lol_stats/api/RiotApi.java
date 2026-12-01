@@ -11,6 +11,8 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 import com.sloth.lol_stats.entries.LeagueEntry;
 import com.sloth.lol_stats.entries.LeagueResponse;
+import com.sloth.lol_stats.entries.RankedEntry;
+
 
 import java.util.Comparator;
 import java.util.List;
@@ -93,6 +95,16 @@ public class RiotApi {
                 .retrieve()
                 .body(String.class);
     }
+
+    public List<RankedEntry> getRankedEntries(String platform, String puuid) {
+        return client.get()
+                .uri("https://{platform}.api.riotgames.com/lol/league/v4/entries/by-puuid/{puuid}", platform, puuid)
+                .header("X-Riot-Token", apiKey)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<RankedEntry>>() {});
+    }
+
+
 
 
     @PostConstruct
