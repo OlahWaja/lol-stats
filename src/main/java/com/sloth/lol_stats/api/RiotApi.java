@@ -3,20 +3,13 @@ package com.sloth.lol_stats.api;
 
 import com.sloth.lol_stats.entries.Account;
 import com.sloth.lol_stats.entries.MatchResponse;
-import jakarta.annotation.PostConstruct;
+import com.sloth.lol_stats.entries.RankedEntry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import tools.jackson.databind.ObjectMapper;
-import com.sloth.lol_stats.entries.LeagueEntry;
-import com.sloth.lol_stats.entries.LeagueResponse;
-import com.sloth.lol_stats.entries.RankedEntry;
 
-
-import java.util.Comparator;
 import java.util.List;
-import java.util.ArrayList;
 
 @Component
 public class RiotApi {
@@ -24,14 +17,8 @@ public class RiotApi {
     private final RestClient client;
     private final String apiKey;
 
-    private final String challengerUri = "https://euw1.api.riotgames.com/lol/league/v4/challengerleagues/by-queue/RANKED_SOLO_5x5";
-    private final String gmUri = "https://euw1.api.riotgames.com/lol/league/v4/grandmasterleagues/by-queue/RANKED_SOLO_5x5";
-    private final String masterUri = "https://euw1.api.riotgames.com/lol/league/v4/masterleagues/by-queue/RANKED_SOLO_5x5";
-
 
     public RiotApi(@Value("${riot.api-key}") String apiKey){
-        System.out.println("Loaded key: " + apiKey.substring(0, 6));
-
         this.apiKey = apiKey;
         this.client = RestClient.create();
     }
@@ -105,20 +92,7 @@ public class RiotApi {
     }
 
 
-
-
-    @PostConstruct
-    public void test(){
-
-        ObjectMapper objectMapper = new ObjectMapper();
-
-        System.out.println(getPuuid("Europe", "Aedroth", "2439"));
-        printMatch("Europe", "22pDSNmyPPOI1NjSn5aVVobCIQqYi7kCiWw2LADrN2Cwytut--MEpCQHbDX6i4lCQkMLx7ObvTvRIQ" );
-
-        // Aedroth#2439 - Puuid = 22pDSNmyPPOI1NjSn5aVVobCIQqYi7kCiWw2LADrN2Cwytut--MEpCQHbDX6i4lCQkMLx7ObvTvRIQ
-
-
-
+}
 
 
 
@@ -181,16 +155,3 @@ public class RiotApi {
 
         // ////////////////////////////////////////////////////
 
-
-
-
-
-
-
-
-    }
-
-
-
-
-}

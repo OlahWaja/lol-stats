@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} ?: 'Something went wrong'">Error</title>
+    <style>
+        :root { --bg: #f6f6f4; --text: #1d1d1b; --muted: #6b6b66; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #1b1b1a; --text: #ecece8; --muted: #9a9a94; }
+        }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+        .box { max-width: 480px; margin: 18vh auto 0; padding: 0 16px; text-align: center; }
+        .msg { color: var(--muted); }
+        a { color: inherit; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1 th:text="${title} ?: 'Something went wrong'">Something went wrong</h1>
+    <p class="msg" th:text="${message} ?: 'Try again in a moment.'">Try again in a moment.</p>
+    <p><a href="javascript:history.back()">Go back</a></p>
+</div>
+</body>
+</html>
