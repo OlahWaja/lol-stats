@@ -1,0 +1,303 @@
+[33mcommit f8c8f8fffebeb09d4500c65261e9a8174ba944c3[m
+Author: Zidane Nguyen <zidaneppn@gmail.com>
+Date:   Mon Nov 30 13:33:57 2026 +0100
+
+    Added datadragon for champion icons and database for quick lookup
+
+[1mdiff --git a/src/main/resources/application.properties b/src/main/resources/application.properties[m
+[1mindex 8441ee4..c4b0cc7 100644[m
+[1m--- a/src/main/resources/application.properties[m
+[1m+++ b/src/main/resources/application.properties[m
+[36m@@ -1,2 +1,11 @@[m
+ spring.application.name=lol-stats[m
+[31m-riot.api-key=RGAPI-9ab6a71c-b60c-45c9-a53f-40df2d2156ab[m
+\ No newline at end of file[m
+[32m+[m[32mriot.api-key=${RIOT_API_KEY}[m
+[32m+[m
+[32m+[m[32m# PostgreSQL connection[m
+[32m+[m[32mspring.datasource.url=jdbc:postgresql://localhost:5432/lol_stats[m
+[32m+[m[32mspring.datasource.username=postgres[m
+[32m+[m[32mspring.datasource.password=${DB_PASSWORD:postgres}[m
+[32m+[m
+[32m+[m[32m# JPA / Hibernate[m
+[32m+[m[32mspring.jpa.hibernate.ddl-auto=update[m
+[32m+[m[32mspring.jpa.show-sql=false[m
+\ No newline at end of file[m
+
+[33mcommit 5b2a94a1d349f42d60d262068351f18c99567f23[m
+Author: Zidane Nguyen <zidaneppn@gmail.com>
+Date:   Fri Nov 13 16:44:38 2026 +0100
+
+    Continue on laptop
+    created getMatchIds
+
+[1mdiff --git a/src/main/java/com/sloth/lol_stats/api/RiotApi.java b/src/main/java/com/sloth/lol_stats/api/RiotApi.java[m
+[1mindex d8850c9..2e123ab 100644[m
+[1m--- a/src/main/java/com/sloth/lol_stats/api/RiotApi.java[m
+[1m+++ b/src/main/java/com/sloth/lol_stats/api/RiotApi.java[m
+[36m@@ -19,12 +19,14 @@[m [mpublic class RiotApi {[m
+     private final RestClient client;[m
+     private final String apiKey;[m
+ [m
+[31m-    private final String challengerUri = "https://euw1.api.riotgames.com/lol/league/v4/challengerleagues/by-queue/RANKED_SOLO_5x5?api_key=RGAPI-b6e68a29-bf71-4212-a8ef-f6fc38ee04ca";[m
+[31m-    private final String gmUri = "https://euw1.api.riotgames.com/lol/league/v4/grandmasterleagues/by-queue/RANKED_SOLO_5x5?api_key=RGAPI-b6e68a29-bf71-4212-a8ef-f6fc38ee04ca";[m
+[31m-    private final String masterUri = "https://euw1.api.riotgames.com/lol/league/v4/masterleagues/by-queue/RANKED_SOLO_5x5?api_key=RGAPI-b6e68a29-bf71-4212-a8ef-f6fc38ee04ca";[m
+[32m+[m[32m    private final String challengerUri = "https://euw1.api.riotgames.com/lol/league/v4/challengerleagues/by-queue/RANKED_SOLO_5x5";[m
+[32m+[m[32m    private final String gmUri = "https://euw1.api.riotgames.com/lol/league/v4/grandmasterleagues/by-queue/RANKED_SOLO_5x5";[m
+[32m+[m[32m    private final String masterUri = "https://euw1.api.riotgames.com/lol/league/v4/masterleagues/by-queue/RANKED_SOLO_5x5";[m
+ [m
+ [m
+     public RiotApi(@Value("${riot.api-key}") String apiKey){[m
+[32m+[m[32m        System.out.println("Loaded key: " + apiKey.substring(0, 6));[m
+[32m+[m
+         this.apiKey = apiKey;[m
+         this.client = RestClient.create();[m
+     }[m
+[36m@@ -38,6 +40,18 @@[m [mpublic class RiotApi {[m
+         return response;[m
+     }[m
+ [m
+[32m+[m[32m    public String getMatchIds(String server, String puuid){[m
+[32m+[m[32m        String uri = "https://" + server + ".api.riotgames.com" + "/lol/match/v5/matches/by-puuid/" + puuid + "/ids";[m
+[32m+[m
+[32m+[m[32m        var response = client.get()[m
+[32m+[m[32m                .uri(uri)[m
+[32m+[m[32m                .header("X-Riot-Token", apiKey)[m
+[32m+[m[32m                .retrieve()[m
+[32m+[m[32m                .body(String.class);[m
+[32m+[m[32m        return response;[m
+[32m+[m
+[32m+[m[32m    }[m
+[32m+[m
+ [m
+ [m
+     @PostConstruct[m
+[36m@@ -46,49 +60,72 @@[m [mpublic class RiotApi {[m
+         ObjectMapper objectMapper = new ObjectMapper();[m
+ [m
+ [m
+[31m-        // Get different leagues data from riot api[m
+[31m-        String challenger = apiRequest(challengerUri);[m
+[31m-        String gm = apiRequest(gmUri);[m
+[31m-        String master = apiRequest(masterUri);[m
+ [m
+[31m-        // Convert JSON strings into Java objects[m
+[31m-        LeagueResponse challengerLeague = objectMapper.readValue(challenger, LeagueResponse.class);[m
+ [m
+[31m-        LeagueResponse gmLeague = objectMapper.readValue(gm, LeagueResponse.class);[m
+[32m+[m[32m        //System.out.println(sortedPlayers);[m
+[32m+[m[32m        System.out.println(getMatchIds("EUROPE" , "NrdsHdhGbTGP4SQ-ntvqVuLq7jsAp-JVuBoyQZsNzEEuoFi4vjjVqIaDqmr_t59C7ERTA7SQUpZfCA"));[m
+[32m+[m
+[32m+[m
+[32m+[m
+ [m
+[31m-        LeagueResponse masterLeague = objectMapper.readValue(master, LeagueResponse.class);[m
+ [m
+[31m-        // Create one combined list[m
+[31m-        List<LeagueEntry> allPlayers = new ArrayList<>();[m
+ [m
+[31m-        allPlayers.addAll(challengerLeague.getEntries());[m
+[31m-        allPlayers.addAll(gmLeague.getEntries());[m
+[31m-        allPlayers.addAll(masterLeague.getEntries());[m
+ [m
+[31m-        System.out.println("Total players: " + allPlayers.size());[m
+[31m-        System.out.println("Total chall players: " + challengerLeague.getEntries().size());[m
+[31m-        System.out.println("Total gm players: " + gmLeague.getEntries().size());[m
+[31m-        System.out.println("Total master players: " + masterLeague.getEntries().size());[m
+ [m
+ [m
+ [m
+ [m
+[31m-        //System.out.println(challengerLeague);[m
+ [m
+[31m-        List<LeagueEntry> sortedPlayers = allPlayers[m
+[31m-                .stream()[m
+[31m-                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))[m
+[31m-                .toList()[m
+[31m-                .reversed();[m
+ [m
+[31m-        List<LeagueEntry> top2000 = allPlayers[m
+[31m-                .stream()[m
+[31m-                .limit(2000)[m
+[31m-                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))[m
+[31m-                .toList()[m
+[31m-                .reversed();[m
+ [m
+[31m-       System.out.println(sortedPlayers);[m
+[32m+[m
+[32m+[m
+[32m+[m[32m        // /////////////////////////////////////////////////////////////////////////////////////////////////////[m
+[32m+[m[32m        // Get different leagues data from riot api[m
+[32m+[m[32m//        String challenger = apiRequest(challengerUri);[m
+[32m+[m[32m//        String gm = apiRequest(gmUri);[m
+[32m+[m[32m//        String master = apiRequest(masterUri);[m
+[32m+[m[32m//[m
+[32m+[m[32m//        // Convert JSON strings into Java objects[m
+[32m+[m[32m//        LeagueResponse challengerLeague = objectMapper.readValue(challenger, LeagueResponse.class);[m
+[32m+[m[32m//[m
+[32m+[m[32m//        LeagueResponse gmLeague = objectMapper.readValue(gm, LeagueResponse.class);[m
+[32m+[m[32m//[m
+[32m+[m[32m//        LeagueResponse masterLeague = objectMapper.readValue(master, LeagueResponse.class);[m
+[32m+[m[32m//[m
+[32m+[m[32m//        // Create one combined list[m
+[32m+[m[32m//        List<LeagueEntry> allPlayers = new ArrayList<>();[m
+[32m+[m[32m//[m
+[32m+[m[32m//        allPlayers.addAll(challengerLeague.getEntries());[m
+[32m+[m[32m//        allPlayers.addAll(gmLeague.getEntries());[m
+[32m+[m[32m//        allPlayers.addAll(masterLeague.getEntries());[m
+[32m+[m[32m//[m
+[32m+[m[32m//        System.out.println("Total players: " + allPlayers.size());[m
+[32m+[m[32m//        System.out.println("Total chall players: " + challengerLeague.getEntries().size());[m
+[32m+[m[32m//        System.out.println("Total gm players: " + gmLeague.getEntries().size());[m
+[32m+[m[32m//        System.out.println("Total master players: " + masterLeague.getEntries().size());[m
+[32m+[m[32m//[m
+[32m+[m[32m//        System.out.println(getMatchIds("EUROPE" , "NrdsHdhGbTGP4SQ-ntvqVuLq7jsAp-JVuBoyQZsNzEEuoFi4vjjVqIaDqmr_t59C7ERTA7SQUpZfCA"));[m
+[32m+[m[32m//[m
+[32m+[m[32m//[m
+[32m+[m[32m//        //System.out.println(challengerLeague);[m
+[32m+[m[32m//[m
+[32m+[m[32m//        List<LeagueEntry> sortedPlayers = allPlayers[m
+[32m+[m[32m//                .stream()[m
+[32m+[m[32m//                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))[m
+[32m+[m[32m//                .toList()[m
+[32m+[m[32m//                .reversed();[m
+[32m+[m[32m//[m
+[32m+[m[32m//        List<LeagueEntry> top2000 = allPlayers[m
+[32m+[m[32m//                .stream()[m
+[32m+[m[32m//                .limit(2000)[m
+[32m+[m[32m//                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))[m
+[32m+[m[32m//                .toList()[m
+[32m+[m[32m//                .reversed();[m
+[32m+[m
+[32m+[m[32m        // ////////////////////////////////////////////////////[m
+[32m+[m
+[32m+[m
+ [m
+ [m
+ [m
+[1mdiff --git a/src/main/resources/application.properties b/src/main/resources/application.properties[m
+[1mindex ae71cd7..9fd51c5 100644[m
+[1m--- a/src/main/resources/application.properties[m
+[1m+++ b/src/main/resources/application.properties[m
+[36m@@ -1,2 +1,2 @@[m
+ spring.application.name=lol-stats[m
+[31m-riot.api-key=${RIOT_API_KEY}[m
+\ No newline at end of file[m
+[32m+[m[32mriot.api-key=RGAPI-3af2c22a-70a5-4740-b63a-6d0f1c74f934[m
+\ No newline at end of file[m
+
+[33mcommit 5ae94c6156c8be924f3b5f55bb22b9df369661f4[m
+Author: Zidane Nguyen <zidaneppn@gmail.com>
+Date:   Fri Nov 13 15:49:40 2026 +0100
+
+    Project Start
+
+[1mdiff --git a/src/main/java/com/sloth/lol_stats/api/RiotApi.java b/src/main/java/com/sloth/lol_stats/api/RiotApi.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..d8850c9[m
+[1m--- /dev/null[m
+[1m+++ b/src/main/java/com/sloth/lol_stats/api/RiotApi.java[m
+[36m@@ -0,0 +1,103 @@[m
+[32m+[m[32mpackage com.sloth.lol_stats.api;[m
+[32m+[m
+[32m+[m
+[32m+[m[32mimport jakarta.annotation.PostConstruct;[m
+[32m+[m[32mimport org.springframework.beans.factory.annotation.Value;[m
+[32m+[m[32mimport org.springframework.stereotype.Component;[m
+[32m+[m[32mimport org.springframework.web.client.RestClient;[m
+[32m+[m[32mimport tools.jackson.databind.ObjectMapper;[m
+[32m+[m[32mimport com.sloth.lol_stats.entries.LeagueEntry;[m
+[32m+[m[32mimport com.sloth.lol_stats.entries.LeagueResponse;[m
+[32m+[m
+[32m+[m[32mimport java.util.Comparator;[m
+[32m+[m[32mimport java.util.List;[m
+[32m+[m[32mimport java.util.ArrayList;[m
+[32m+[m
+[32m+[m[32m@Component[m
+[32m+[m[32mpublic class RiotApi {[m
+[32m+[m
+[32m+[m[32m    private final RestClient client;[m
+[32m+[m[32m    private final String apiKey;[m
+[32m+[m
+[32m+[m[32m    private final String challengerUri = "https://euw1.api.riotgames.com/lol/league/v4/challengerleagues/by-queue/RANKED_SOLO_5x5?api_key=RGAPI-b6e68a29-bf71-4212-a8ef-f6fc38ee04ca";[m
+[32m+[m[32m    private final String gmUri = "https://euw1.api.riotgames.com/lol/league/v4/grandmasterleagues/by-queue/RANKED_SOLO_5x5?api_key=RGAPI-b6e68a29-bf71-4212-a8ef-f6fc38ee04ca";[m
+[32m+[m[32m    private final String masterUri = "https://euw1.api.riotgames.com/lol/league/v4/masterleagues/by-queue/RANKED_SOLO_5x5?api_key=RGAPI-b6e68a29-bf71-4212-a8ef-f6fc38ee04ca";[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    public RiotApi(@Value("${riot.api-key}") String apiKey){[m
+[32m+[m[32m        this.apiKey = apiKey;[m
+[32m+[m[32m        this.client = RestClient.create();[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public String apiRequest(String uri){[m
+[32m+[m[32m        var response = client.get()[m
+[32m+[m[32m                .uri(uri)[m
+[32m+[m[32m                .header("X-Riot-Token", apiKey)[m
+[32m+[m[32m                .retrieve()[m
+[32m+[m[32m                .body(String.class);[m
+[32m+[m[32m        return response;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    @PostConstruct[m
+[32m+[m[32m    public void test(){[m
+[32m+[m
+[32m+[m[32m        ObjectMapper objectMapper = new ObjectMapper();[m
+[32m+[m
+[32m+[m
+[32m+[m[32m        // Get different leagues data from riot api[m
+[32m+[m[32m        String challenger = apiRequest(challengerUri);[m
+[32m+[m[32m        String gm = apiRequest(gmUri);[m
+[32m+[m[32m        String master = apiRequest(masterUri);[m
+[32m+[m
+[32m+[m[32m        // Convert JSON strings into Java objects[m
+[32m+[m[32m        LeagueResponse challengerLeague = objectMapper.readValue(challenger, LeagueResponse.class);[m
+[32m+[m
+[32m+[m[32m        LeagueResponse gmLeague = objectMapper.readValue(gm, LeagueResponse.class);[m
+[32m+[m
+[32m+[m[32m        LeagueResponse masterLeague = objectMapper.readValue(master, LeagueResponse.class);[m
+[32m+[m
+[32m+[m[32m        // Create one combined list[m
+[32m+[m[32m        List<LeagueEntry> allPlayers = new ArrayList<>();[m
+[32m+[m
+[32m+[m[32m        allPlayers.addAll(challengerLeague.getEntries());[m
+[32m+[m[32m        allPlayers.addAll(gmLeague.getEntries());[m
+[32m+[m[32m        allPlayers.addAll(masterLeague.getEntries());[m
+[32m+[m
+[32m+[m[32m        System.out.println("Total players: " + allPlayers.size());[m
+[32m+[m[32m        System.out.println("Total chall players: " + challengerLeague.getEntries().size());[m
+[32m+[m[32m        System.out.println("Total gm players: " + gmLeague.getEntries().size());[m
+[32m+[m[32m        System.out.println("Total master players: " + masterLeague.getEntries().size());[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m        //System.out.println(challengerLeague);[m
+[32m+[m
+[32m+[m[32m        List<LeagueEntry> sortedPlayers = allPlayers[m
+[32m+[m[32m                .stream()[m
+[32m+[m[32m                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))[m
+[32m+[m[32m                .toList()[m
+[32m+[m[32m                .reversed();[m
+[32m+[m
+[32m+[m[32m        List<LeagueEntry> top2000 = allPlayers[m
+[32m+[m[32m                .stream()[m
+[32m+[m[32m                .limit(2000)[m
+[32m+[m[32m                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))[m
+[32m+[m[32m                .toList()[m
+[32m+[m[32m                .reversed();[m
+[32m+[m
+[32m+[m[32m       System.out.println(sortedPlayers);[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m
+[32m+[m[32m}[m
