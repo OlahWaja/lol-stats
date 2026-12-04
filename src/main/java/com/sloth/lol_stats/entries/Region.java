@@ -3,6 +3,8 @@ package com.sloth.lol_stats.entries;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+
+// account/match use regional routing, league uses the platform
 public enum Region {
     EUW("euw1", "europe"),
     EUNE("eun1", "europe"),

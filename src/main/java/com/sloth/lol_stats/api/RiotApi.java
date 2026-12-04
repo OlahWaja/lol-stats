@@ -41,6 +41,7 @@ public class RiotApi {
         return account;
     }
 
+
     public String getPuuid(String server, String gameName, String tagLine) {
         Account account = client.get()
                 .uri("https://{server}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}", server, gameName, tagLine)
@@ -50,6 +51,7 @@ public class RiotApi {
         return account.getPuuid();
     }
 
+    // queue 420 = ranked solo/duo
     public List<String> getMatchIds(String server, String puuid, int start, int count) {
         return client.get()
                 .uri("https://{server}.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids?queue=420&start={start}&count={count}", server, puuid, start, count)
@@ -93,65 +95,3 @@ public class RiotApi {
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        // /////////////////////////////////////////////////////////////////////////////////////////////////////
-        // Get different leagues data from riot api
-//        String challenger = apiRequest(challengerUri);
-//        String gm = apiRequest(gmUri);
-//        String master = apiRequest(masterUri);
-//
-//        // Convert JSON strings into Java objects
-//        LeagueResponse challengerLeague = objectMapper.readValue(challenger, LeagueResponse.class);
-//
-//        LeagueResponse gmLeague = objectMapper.readValue(gm, LeagueResponse.class);
-//
-//        LeagueResponse masterLeague = objectMapper.readValue(master, LeagueResponse.class);
-//
-//        // Create one combined list
-//        List<LeagueEntry> allPlayers = new ArrayList<>();
-//
-//        allPlayers.addAll(challengerLeague.getEntries());
-//        allPlayers.addAll(gmLeague.getEntries());
-//        allPlayers.addAll(masterLeague.getEntries());
-//
-//        System.out.println("Total players: " + allPlayers.size());
-//        System.out.println("Total chall players: " + challengerLeague.getEntries().size());
-//        System.out.println("Total gm players: " + gmLeague.getEntries().size());
-//        System.out.println("Total master players: " + masterLeague.getEntries().size());
-//
-//        System.out.println(getMatchIds("EUROPE" , "NrdsHdhGbTGP4SQ-ntvqVuLq7jsAp-JVuBoyQZsNzEEuoFi4vjjVqIaDqmr_t59C7ERTA7SQUpZfCA"));
-//
-//
-//        //System.out.println(challengerLeague);
-//
-//        List<LeagueEntry> sortedPlayers = allPlayers
-//                .stream()
-//                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))
-//                .toList()
-//                .reversed();
-//
-//        List<LeagueEntry> top2000 = allPlayers
-//                .stream()
-//                .limit(2000)
-//                .sorted(Comparator.comparingInt(LeagueEntry::getLeaguePoints))
-//                .toList()
-//                .reversed();
-
-        // ////////////////////////////////////////////////////
-

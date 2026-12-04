@@ -33,6 +33,7 @@ public class Participant {
     private int item5;
     private int item6;
 
+    // Ensures no division by 0
     public double getKda() {
         return (kills + assists) / (double) Math.max(deaths, 1);
     }

@@ -118,7 +118,7 @@ public class LolStatsService {
     }
 
 
-
+    // check the DB first, only call Riot for matches we don't have
     private Map<String, MatchResponse> loadMatches(Region region, List<String> ids) {
         Map<String, MatchResponse> result = new HashMap<>();
 
